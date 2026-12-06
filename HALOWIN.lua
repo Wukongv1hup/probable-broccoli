@@ -771,6 +771,31 @@ addInfo("Settings", "TweenSpeedV3", "174")
 addInfo("Settings", "BoatLiftHeight", "320")
 addInfo("Settings", "PvP settings", "Range, FOV, safe mode and skill preferences are configuration-only.")
 
+
+--[[
+    HALOWIN AUTOMATION INTEGRATION BOUNDARY
+    These entries intentionally remain UI/configuration only.
+    Live-game executor automation (auto-farming, boss/player targeting,
+    movement, attacks, skill firing, and anti-stuck manipulation) is not
+    implemented. For an experience you own, implement these mechanics in
+    server-authorized game scripts and expose validated RemoteEvents.
+    Never trust a client to decide damage, rewards, or PvP targets.
+]]
+
+-- Extra guidance panels: existing settings and UI are preserved.
+addInfo("Farm", "Auto Farm controller", "Công tắc Farm chỉ lưu cấu hình; chưa tự di chuyển hoặc đánh trong game.")
+addInfo("Farm", "Target selection", "Không quét/chọn người chơi hoặc NPC trong game công cộng.")
+addInfo("Farm", "Anti-stuck", "Chưa tự dịch chuyển nhân vật; hãy triển khai kiểm tra kẹt ở game riêng.")
+
+addInfo("Boss", "Auto Boss controller", "Boss toggles là cấu hình giao diện; không tự tìm boss, gây sát thương hoặc nhận thưởng.")
+addInfo("Boss", "Combat actions", "Đánh thường và dùng skill cần logic phía server trong trải nghiệm do bạn quản lý.")
+
+addInfo("PvP", "PvP controller", "Không tự khóa mục tiêu, bám đuổi hoặc tấn công người chơi khác.")
+addInfo("PvP", "Skill settings", "Các phím skill chỉ là tùy chọn hiển thị; không tự gửi lệnh chiến đấu.")
+
+addInfo("Misc", "Authorized game development", "Có thể nối các nút này với hệ thống NPC luyện tập trong Roblox experience của bạn.")
+addInfo("Misc", "Logo HALOWIN", "Logo tròn đang dùng asset rbxassetid://105974078675706.")
+
 -- Loading overlay
 local loading = make("Frame", {
     Name = "Loading",
