@@ -1,7 +1,7 @@
 --[[
     HALOWIN - Blox Fruits themed client UI
-    Single-file Roblox LocalScript for an experience you own/manage.
-    No executor APIs, exploit hooks, remote abuse, or gameplay automation.
+    Single-file Roblox LocalScript UI for an experience you own/manage.
+    Feature switches are UI/config state only; no executor or exploit automation.
     Asset: 105974078675706
 ]]
 
@@ -124,8 +124,9 @@ end
 -- Main window
 local main = make("Frame", {
     Name = "Main",
-    Size = UDim2.fromOffset(780, 500),
-    Position = UDim2.new(0.5, -390, 0.5, -250),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Size = UDim2.fromOffset(700, 440),
+    Position = UDim2.fromScale(0.5, 0.5),
     BackgroundColor3 = C.bg,
     BorderSizePixel = 0,
     Visible = false,
@@ -133,16 +134,30 @@ local main = make("Frame", {
 round(main, 15)
 outline(main, C.orange, 2)
 
+-- Scale the complete menu down on smaller screens without cropping its edges.
+local mainScale = make("UIScale", {Scale = 1}, main)
+local function updateMainScale()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    local scale = math.min(1, (viewport.X - 18) / 720, (viewport.Y - 18) / 460)
+    mainScale.Scale = math.max(0.48, scale)
+end
+updateMainScale()
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateMainScale)
+end
+
 local top = make("Frame", {
-    Size = UDim2.new(1, 0, 0, 76),
+    Size = UDim2.new(1, 0, 0, 66),
     BackgroundColor3 = C.panel,
     BorderSizePixel = 0,
 }, main)
 round(top, 14)
 
 local logo = make("ImageLabel", {
-    Size = UDim2.fromOffset(55, 55),
-    Position = UDim2.fromOffset(12, 10),
+    Size = UDim2.fromOffset(46, 46),
+    Position = UDim2.fromOffset(10, 10),
     BackgroundColor3 = C.bg,
     Image = CONFIG.LogoAssetId,
     ScaleType = Enum.ScaleType.Crop,
@@ -151,12 +166,12 @@ local logo = make("ImageLabel", {
 round(logo, 100)
 outline(logo, C.orange, 2)
 
-label(top, "HALOWIN", UDim2.fromOffset(250, 32), UDim2.fromOffset(78, 10), C.orange, Enum.Font.GothamBlack, 25)
-label(top, "BLOX FRUITS  •  HALLOWEEN EDITION", UDim2.fromOffset(300, 20), UDim2.fromOffset(80, 43), C.muted, Enum.Font.Gotham, 10)
+label(top, "HALOWIN", UDim2.fromOffset(250, 32), UDim2.fromOffset(66, 7), C.orange, Enum.Font.GothamBlack, 21)
+label(top, "BLOX FRUITS  •  HALLOWEEN EDITION", UDim2.fromOffset(300, 20), UDim2.fromOffset(68, 36), C.muted, Enum.Font.Gotham, 10)
 
 local minimize = make("TextButton", {
-    Size = UDim2.fromOffset(34, 32),
-    Position = UDim2.new(1, -82, 0, 21),
+    Size = UDim2.fromOffset(30, 28),
+    Position = UDim2.new(1, -72, 0, 19),
     BackgroundColor3 = C.panel2,
     Text = "—",
     TextColor3 = C.orange,
@@ -167,8 +182,8 @@ local minimize = make("TextButton", {
 round(minimize, 8)
 
 local close = make("TextButton", {
-    Size = UDim2.fromOffset(34, 32),
-    Position = UDim2.new(1, -42, 0, 21),
+    Size = UDim2.fromOffset(30, 28),
+    Position = UDim2.new(1, -36, 0, 19),
     BackgroundColor3 = C.panel2,
     Text = "×",
     TextColor3 = C.orange,
@@ -207,8 +222,8 @@ end
 -- Floating round logo toggles menu
 local floating = make("ImageButton", {
     Name = "FloatingLogo",
-    Size = UDim2.fromOffset(62, 62),
-    Position = UDim2.new(0, 22, 0.48, 0),
+    Size = UDim2.fromOffset(48, 48),
+    Position = UDim2.new(0, 14, 0.48, 0),
     BackgroundColor3 = C.panel,
     Image = CONFIG.LogoAssetId,
     ScaleType = Enum.ScaleType.Crop,
@@ -216,6 +231,7 @@ local floating = make("ImageButton", {
 }, gui)
 round(floating, 100)
 outline(floating, C.orange, 2)
+make("UIScale", {Scale = 0.92}, floating)
 make("UIAspectRatioConstraint", {AspectRatio = 1}, floating)
 
 local function toggleMenu()
@@ -233,17 +249,21 @@ close.Activated:Connect(function()
 end)
 
 -- Sidebar and content
-local sidebar = make("Frame", {
-    Size = UDim2.new(0, 178, 1, -91),
-    Position = UDim2.fromOffset(10, 82),
+local sidebar = make("ScrollingFrame", {
+    Size = UDim2.new(0, 154, 1, -80),
+    Position = UDim2.fromOffset(8, 74),
     BackgroundColor3 = C.panel,
     BorderSizePixel = 0,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = C.orange,
 }, main)
 round(sidebar, 11)
 
 local content = make("Frame", {
-    Size = UDim2.new(1, -200, 1, -91),
-    Position = UDim2.fromOffset(190, 82),
+    Size = UDim2.new(1, -174, 1, -80),
+    Position = UDim2.fromOffset(166, 74),
     BackgroundColor3 = C.panel,
     BorderSizePixel = 0,
 }, main)
@@ -251,8 +271,8 @@ round(content, 11)
 
 local pageHeading = label(content, "HOME", UDim2.new(1, -24, 0, 38), UDim2.fromOffset(13, 7), C.orange, Enum.Font.GothamBlack, 19)
 local search = make("TextBox", {
-    Size = UDim2.fromOffset(190, 30),
-    Position = UDim2.new(1, -204, 0, 10),
+    Size = UDim2.fromOffset(170, 28),
+    Position = UDim2.new(1, -182, 0, 8),
     BackgroundColor3 = C.bg,
     PlaceholderText = "⌕  Tìm chức năng...",
     PlaceholderColor3 = C.muted,
@@ -308,7 +328,7 @@ local function showPage(name)
 end
 
 local navLayout = make("UIListLayout", {
-    Padding = UDim.new(0, 7),
+    Padding = UDim.new(0, 5),
     SortOrder = Enum.SortOrder.LayoutOrder,
 }, sidebar)
 make("UIPadding", {
@@ -327,12 +347,18 @@ local navNames = {
     {"Inventory", "▣"},
     {"Teleport", "➤"},
     {"Settings", "☼"},
+    {"Events", "🎃"},
+    {"Race", "♜"},
+    {"Craft", "⚒"},
+    {"PvP", "⚔"},
+    {"Visual", "◉"},
+    {"Misc", "☷"},
 }
 
 for _, item in ipairs(navNames) do
     local name, icon = item[1], item[2]
     local button = make("TextButton", {
-        Size = UDim2.new(1, 0, 0, 37),
+        Size = UDim2.new(1, 0, 0, 32),
         BackgroundColor3 = C.bg,
         Text = icon .. "   " .. name,
         TextColor3 = C.white,
@@ -423,7 +449,7 @@ end
 section(pages.Home, "🎃  WELCOME TO HALOWIN")
 addInfo("Home", "HALOWIN v1.0", "Giao diện Halloween • Blox Fruits")
 addInfo("Home", "Trạng thái", "Menu đã khởi tạo. Chạm logo tròn để ẩn/hiện.")
-addInfo("Home", "Lưu ý", "Các switch là trạng thái cấu hình; chúng không tự chạy hành động gameplay.")
+addInfo("Home", "Lưu ý", "Các công tắc lưu trạng thái giao diện; không tự thực thi gameplay.")
 
 section(pages.General, "GENERAL SETTINGS")
 addToggle("General", "AutoLoad", "Auto Load", true)
@@ -466,61 +492,36 @@ addInfo("Teleport", "Teleport", "Chỉ hiển thị cấu hình; không gọi re
 addToggle("Teleport", "UseHomeSpawnTP", "Use Home Spawn TP (cấu hình)", false)
 
 section(pages.Settings, "MENU SETTINGS")
+local lagRestore = {}
 addToggle("Settings", "FixLag", "Fix Lag / Low Graphics", false, function(enabled)
-    -- Client-side visual optimization only; restore original values when disabled.
-    local cache = gui:FindFirstChild("_LagCache")
-    if not cache then
-        cache = Instance.new("Folder")
-        cache.Name = "_LagCache"
-        cache.Parent = gui
-    end
-
     if enabled then
-        for _, obj in ipairs(Lighting:GetChildren()) do
+        table.clear(lagRestore)
+        for _, obj in ipairs(Lighting:GetDescendants()) do
             if obj:IsA("PostEffect") then
-                local marker = Instance.new("BoolValue")
-                marker.Name = "Lighting_" .. obj.Name
-                marker.Value = obj.Enabled
-                marker.Parent = cache
+                lagRestore[obj] = {Enabled = obj.Enabled}
                 obj.Enabled = false
             end
         end
         for _, obj in ipairs(workspace:GetDescendants()) do
-            if obj:IsA("BasePart") then
-                local folder = Instance.new("Folder")
-                folder.Name = "Part_" .. tostring(obj:GetDebugId())
-                folder.Parent = cache
-                local material = Instance.new("StringValue")
-                material.Name = "Material"
-                material.Value = obj.Material.Name
-                material.Parent = folder
-                local shadow = Instance.new("BoolValue")
-                shadow.Name = "CastShadow"
-                shadow.Value = obj.CastShadow
-                shadow.Parent = folder
-                obj.Material = Enum.Material.Plastic
-                obj.CastShadow = false
-            elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
-                local marker = Instance.new("BoolValue")
-                marker.Name = "Effect_" .. tostring(obj:GetDebugId())
-                marker.Value = obj.Enabled
-                marker.Parent = cache
+            if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+                lagRestore[obj] = {Enabled = obj.Enabled}
                 obj.Enabled = false
+            elseif obj:IsA("BasePart") then
+                lagRestore[obj] = {Material = obj.Material, CastShadow = obj.CastShadow}
+                obj.CastShadow = false
             end
         end
-        notify("FIX LAG", "Đã giảm một số hiệu ứng hình ảnh.")
+        notify("FIX LAG", "Đã giảm hiệu ứng và bóng đổ phía client.")
     else
-        -- Restores objects still present. Newly streamed objects are untouched.
-        for _, obj in ipairs(Lighting:GetChildren()) do
-            if obj:IsA("PostEffect") then
-                local marker = cache:FindFirstChild("Lighting_" .. obj.Name)
-                if marker then obj.Enabled = marker.Value end
+        for obj, oldValues in pairs(lagRestore) do
+            if obj and obj.Parent then
+                pcall(function()
+                    for property, value in pairs(oldValues) do obj[property] = value end
+                end)
             end
         end
-        -- Part/effect restoration is intentionally conservative because objects
-        -- may have been removed or changed by the experience while the menu ran.
-        notify("FIX LAG", "Đã tắt chế độ giảm hiệu ứng. Một số thay đổi có thể cần respawn để khôi phục.")
-        cache:ClearAllChildren()
+        table.clear(lagRestore)
+        notify("FIX LAG", "Đã khôi phục các hiệu ứng còn tồn tại.")
     end
 end)
 
@@ -533,7 +534,7 @@ search:GetPropertyChangedSignal("Text"):Connect(function()
     local page = pages[currentPage]
     for _, child in ipairs(page:GetChildren()) do
         if child:IsA("Frame") then
-            local text = ""
+            local text = child.Name .. " "
             for _, descendant in ipairs(child:GetDescendants()) do
                 if descendant:IsA("TextLabel") then text ..= " " .. descendant.Text end
             end
@@ -542,11 +543,239 @@ search:GetPropertyChangedSignal("Text"):Connect(function()
     end
 end)
 
+
+-- Extended Maru-style option catalogue.
+-- These entries store UI/config state only; they intentionally do not execute game automation.
+local function addGroup(pageName, heading, entries)
+    section(pages[pageName], heading)
+    for _, entry in ipairs(entries) do
+        local key, title = entry[1], entry[2]
+        if settings[key] == nil then
+            addToggle(pageName, key, title or key, false)
+        end
+    end
+end
+
+addGroup("General", "MOVEMENT & COMBAT OPTIONS", {
+    {"AimbotGun","Aimbot Gun"}, {"AimbotSkill","Aimbot Skill"},
+    {"AllowAttackPlayers","Allow Attack Players"}, {"AttackByDragonStorm","Attack By Dragonstorm"},
+    {"AttackBySoulGuitar","Attack By Soul Guitar"}, {"AttackM1Fruits","Attack M1 Fruits"},
+    {"DamageAura","Damage Aura"}, {"DodgeNoCD","Dodge No Cooldown"},
+    {"DoubleAttack","Double Attack"}, {"Fly","Fly"}, {"FlyBoat","Fly Boat"},
+    {"InfGeppo","Infinite Geppo"}, {"InfSoru","Infinite Soru"},
+    {"InstantTP","Instant TP"}, {"MobAura","Mob Aura"}, {"SafeMode","Safe Mode"},
+    {"WalkOnWater","Walk On Water"}, {"AutoTweenSpeed","Auto Tween Speed"},
+    {"TweenUntilFindMonster","Tween Until Find Monster"}, {"MasteryFlyUp","Mastery Fly Up"},
+    {"AutoTurnOnPvP","Auto Turn On PvP"}, {"AutoTurnOnRaceV3","Auto Turn On Race V3"},
+    {"AutoTurnOnRaceV4","Auto Turn On Race V4"},
+})
+
+addGroup("Farm", "LEVEL, MASTERY & MATERIAL FARM", {
+    {"AutoFarmKen","Auto Farm Ken"}, {"AutoFarmInventoryMastery","Auto Farm Inventory Mastery"},
+    {"AutoFarmMasteryGun","Auto Farm Gun Mastery"}, {"AutoFarmUpgradeMaterials","Auto Farm Upgrade Materials"},
+    {"AutoFarmBone","Auto Farm Bone"}, {"AutoFarmDungeon","Auto Farm Dungeon"},
+    {"AutoFarmEctoplasm","Auto Farm Ectoplasm"}, {"AutoFarmFactory","Auto Farm Factory"},
+    {"AutoFarmLawBoss","Auto Farm Law Boss"}, {"AutoFarmSoulReaper","Auto Farm Soul Reaper"},
+    {"AutoFarmTyrant","Auto Farm Tyrant"}, {"AutoFarmBerry","Auto Farm Berry"},
+    {"AutoFarmDarkbeard","Auto Farm Darkbeard"}, {"FarmEliteIndra","Farm Elite Indra"},
+    {"FarmQuestBone","Farm Quest Bone"}, {"FarmQuestCake","Farm Quest Cake"},
+    {"FarmLevelQuestFly","Farm Level Quest Fly"}, {"FindChestFarmDarkbeard","Find Chest / Darkbeard"},
+    {"HopFarmBerry","Hop Farm Berry"}, {"HopFarmChest","Hop Farm Chest"},
+    {"HopFarmDarkbeard","Hop Farm Darkbeard"}, {"HopFarmElite","Hop Farm Elite"},
+    {"HopFarmEliteIndra","Hop Farm Elite Indra"}, {"HopFarmSoulReaper","Hop Farm Soul Reaper"},
+    {"StopHopFarmElite","Stop Hop Farm Elite"}, {"RejoinFarmKen","Rejoin Farm Ken"},
+    {"SpawnCakePrince","Spawn Cake Prince"}, {"SpawnSoulReaper","Spawn Soul Reaper"},
+    {"AutoKillAura","Auto Kill Aura"}, {"AutoKillMonster","Auto Kill Monster"},
+    {"AutoFarmLevel","Auto Farm Level"}, {"AutoFarmBoss","Auto Farm Boss"},
+    {"AutoFarmChest","Auto Farm Chest"}, {"AutoFarmMaterials","Auto Farm Materials"},
+    {"AutoFarmMasteryFruit","Auto Farm Fruit Mastery"},
+})
+
+addGroup("Boss", "BOSS & QUEST OPTIONS", {
+    {"AutoAwakenedBosses","Auto Awakened Bosses"}, {"AwakenedBossHop","Awakened Boss Hop"},
+    {"AutoBartiloQuest","Auto Bartilo Quest"}, {"AutoCitizenQuest","Auto Citizen Quest"},
+    {"AutoDressrosaQuest","Auto Dressrosa Quest"}, {"AutoEliteHunter","Auto Elite Hunter"},
+    {"AutoRipIndra","Auto Rip Indra"}, {"AutoSaber","Auto Saber"},
+    {"AutoZouQuest","Auto Zou Quest"}, {"AutoSecretQuests","Auto Secret Quests"},
+    {"AutoKenV2Quest","Auto Ken V2 Quest"}, {"AutoFarmCakePrince","Auto Farm Cake Prince"},
+    {"AutoFarmDarkbeard","Auto Farm Darkbeard"}, {"AutoFarmLawBoss","Auto Farm Law Boss"},
+    {"AutoFarmSoulReaper","Auto Farm Soul Reaper"}, {"AutoFarmTyrant","Auto Farm Tyrant"},
+    {"AutoHalloweenBosses","Auto Halloween Bosses"}, {"AutoHalloweenSummon","Auto Halloween Summon"},
+    {"HalloweenFightSpawns","Halloween Fight Spawns"}, {"AutoFarmBoss","Auto Farm Boss"},
+})
+
+addGroup("Sea Event", "SEA EVENTS & LEVIATHAN", {
+    {"AutoFarmSeaEvent","Auto Farm Sea Event"}, {"AutoKillLeviathan","Auto Kill Leviathan"},
+    {"AutoFindLeviathanGate","Auto Find Leviathan Gate"}, {"AutoFindKitsuneIsland","Find Kitsune Island"},
+    {"AutoFindMirageIsland","Find Mirage Island"}, {"AutoFindPrehistoricEventIsland","Find Prehistoric Island"},
+    {"AutoCollectAzureEmber","Collect Azure Ember"}, {"AutoDeliverLeviathanHeart","Deliver Leviathan Heart"},
+    {"AutoOpenLeviathanGate","Open Leviathan Gate"}, {"AutoShootLeviathanHeart","Shoot Leviathan Heart"},
+    {"AutoRepairBoat","Auto Repair Boat"}, {"AutoSeaWithFriend","Sea With Friend"},
+    {"AutoCastleRaid","Auto Castle Raid"}, {"AutoRelicEvent","Auto Relic Event"},
+    {"AutoIgniteHydraTorches","Ignite Hydra Torches"}, {"AutoKitsuneStatue","Kitsune Statue"},
+    {"AutoFullyPrehistoric","Fully Prehistoric"}, {"AutoCollectBone","Collect Bone"},
+    {"AutoCollectEgg","Collect Egg"}, {"AutoBuyBait","Auto Buy Bait"},
+    {"ProtectBoatTerrorShark","Protect Boat From Terror Shark"}, {"EscapeRoughSea","Escape Rough Sea"},
+    {"EscapeSeaBeast","Escape Sea Beast"}, {"EscapeTerrorShark","Escape Terror Shark"},
+    {"EscapeDungeonSkills","Escape Dungeon Skills"}, {"EscapeTyrantSkills","Escape Tyrant Skills"},
+    {"LeviProtectBoat","Protect Leviathan Boat"}, {"LeviFlyBoat","Leviathan Fly Boat"},
+    {"SeaReturnAt15km","Sea Return At 15km"}, {"RemoveDarkSea","Remove Dark Sea"},
+    {"AutoFindLeviathan","Auto Find Leviathan"}, {"AutoFindMirage","Auto Find Mirage"},
+})
+
+addGroup("Fruit", "DEVIL FRUIT OPTIONS", {
+    {"AutoFindFruit","Auto Find Fruit"}, {"AutoFindFruitWebhook","Find Fruit Webhook"},
+    {"AutoRandomFruit","Auto Random Fruit"}, {"AutoRandomFruitWebhook","Random Fruit Webhook"},
+    {"AutoSnipeFruit","Auto Snipe Fruit"}, {"AutoStoreFruit","Auto Store Fruit"},
+    {"AutoUnstoreFruit","Auto Unstore Fruit"}, {"AutoAwakeFruit","Auto Awaken Fruit"},
+    {"AutoBuyLegendarySwrod","Auto Buy Legendary Sword"}, {"AutoBuyHakiColor","Auto Buy Haki Color"},
+    {"FruitWebhookEnabled","Fruit Webhook"}, {"AutoUsePotions","Auto Use Potions"},
+})
+
+addGroup("Inventory", "INVENTORY, CRAFT & UPGRADES", {
+    {"AutoCraftPotions","Auto Craft Potions"}, {"AutoCraftRings","Auto Craft Rings"},
+    {"AutoCraftSharkAnchor","Craft Shark Anchor"}, {"AutoCraftVolcanicMagnet","Craft Volcanic Magnet"},
+    {"AutoUpgradeGunInventory","Upgrade Gun Inventory"}, {"AutoUpgradeSwordInventory","Upgrade Sword Inventory"},
+    {"AutoRandomRings","Auto Random Rings"}, {"AutoSellFish","Auto Sell Fish"},
+    {"AutoBuyChip","Auto Buy Chip"}, {"AutoStoreFruit","Store Fruit"},
+    {"AutoTradeAzureEmber","Trade Azure Ember"}, {"AutoTradeSpy","Auto Trade Spy"},
+    {"AutoBuyLegendarySwrod","Buy Legendary Sword"}, {"AutoBuyBait","Buy Bait"},
+})
+
+addGroup("Teleport", "TRAVEL & ISLAND OPTIONS", {
+    {"TeleportIsland","Teleport Island"}, {"TeleportKitsuneIsland","Teleport Kitsune Island"},
+    {"TeleportMirage","Teleport Mirage"}, {"TeleportNpc","Teleport NPC"},
+    {"AutoTeleportToDoor","Auto Teleport To Door"}, {"AutoTPDungeonHub","Auto TP Dungeon Hub"},
+    {"InstantTeleportToHubAfterResult","Teleport To Hub After Result"},
+    {"UseHomeSpawnTP","Use Home Spawn TP"}, {"AutoResetCharacter","Auto Reset Character"},
+    {"ResetCharacterBoatBroke","Reset If Boat Broke"}, {"AutoReconnectDungeon","Reconnect Dungeon"},
+    {"AutoJoinDungeon","Auto Join Dungeon"}, {"AutoStartRaid","Auto Start Raid"},
+    {"AutoTouchPlate","Auto Touch Plate"}, {"AutoPullLever","Auto Pull Lever"},
+    {"AutoChooseGear","Auto Choose Gear"}, {"AutoChooseGearDraco","Auto Choose Draco Gear"},
+})
+
+addGroup("Events", "HALLOWEEN & LIMITED EVENTS", {
+    {"AutoHalloweenGacha","Halloween Gacha"}, {"AutoHalloweenPumpkins","Halloween Pumpkins"},
+    {"AutoHalloweenTreat","Halloween Treat"}, {"AutoSpookyGachaWebhook","Spooky Gacha Webhook"},
+    {"AutoRandomBone","Random Bone"}, {"AutoCompleteAnglerQuest","Complete Angler Quest"},
+    {"AutoAcceptAnglerQuest","Accept Angler Quest"}, {"AutoAcceptBossQuest","Accept Boss Quest"},
+    {"AutoFishing","Auto Fishing"}, {"AutoFishSlapMinigame","Fish Slap Minigame"},
+    {"AutoBuyBait","Buy Fishing Bait"}, {"AutoSelectBuff","Auto Select Buff"},
+    {"AutoRelicEvent","Auto Relic Event"}, {"AutoCastleRaid","Castle Raid"},
+    {"AutoCollectEgg","Collect Event Eggs"}, {"AutoCollectBone","Collect Event Bones"},
+})
+
+addGroup("Race", "RACE & TRIAL OPTIONS", {
+    {"AutoRaceV2","Auto Race V2"}, {"AutoRaceV3","Auto Race V3"},
+    {"AutoCyborgRace","Auto Cyborg Race"}, {"AutoGhoulRace","Auto Ghoul Race"},
+    {"AutoGhoulRaceHOP","Ghoul Race Hop"}, {"AutoFinishTrial","Finish Trial"},
+    {"AutoFinishDracoTrial","Finish Draco Trial"}, {"AutoFinishTrain","Finish Train"},
+    {"AutoTrainDracoQuest","Train Draco Quest"}, {"AutoTrainDracoV2V3","Train Draco V2/V3"},
+    {"AutoDojoQuest","Auto Dojo Quest"}, {"AutoChooseGearDraco","Choose Draco Gear"},
+    {"AutoGodhuman","Auto Godhuman"}, {"AutoSuperhuman","Auto Superhuman"},
+    {"AutoDragonTalon","Auto Dragon Talon"}, {"AutoDeathStep","Auto Death Step"},
+    {"AutoElectricClaw","Auto Electric Claw"}, {"AutoSharkmanKarate","Auto Sharkman Karate"},
+    {"AutoMidnightBlade","Auto Midnight Blade"}, {"AutoRengoku","Auto Rengoku"},
+    {"AutoTTK","Auto TTK"}, {"AutoTushita","Auto Tushita"}, {"AutoYama","Auto Yama"},
+    {"AutoDarkBladeV2","Auto Dark Blade V2"},
+})
+
+addGroup("Craft", "CRAFTING & MATERIALS", {
+    {"AutoCraftPotions","Craft Potions"}, {"AutoCraftRings","Craft Rings"},
+    {"AutoCraftSharkAnchor","Craft Shark Anchor"}, {"AutoCraftVolcanicMagnet","Craft Volcanic Magnet"},
+    {"AutoCollectAzureEmber","Collect Azure Ember"}, {"AutoFarmUpgradeMaterials","Farm Upgrade Materials"},
+    {"AutoFarmMaterials","Farm Materials"}, {"AutoFarmEctoplasm","Farm Ectoplasm"},
+    {"AutoFarmBone","Farm Bones"}, {"AutoFarmBerry","Farm Berries"},
+})
+
+addGroup("PvP", "PLAYER COMBAT CONFIGURATION", {
+    {"PvPAutoKill","PvP Auto Kill"}, {"PvPAutoSkills","PvP Auto Skills"},
+    {"PvPDodgeSkills","PvP Dodge Skills"}, {"PvPSafeMode","PvP Safe Mode"},
+    {"PvPStickyTarget","PvP Sticky Target"}, {"PvPWallCheck","PvP Wall Check"},
+    {"TPPlayer","TP Player"}, {"SpectatePlayer","Spectate Player"},
+    {"AutoKillPlayerV4","Auto Kill Player V4"}, {"AllowAttackPlayers","Allow Attack Players"},
+    {"AutoTurnOnPvP","Auto Turn On PvP"},
+})
+
+addGroup("Visual", "ESP & VISUAL OPTIONS", {
+    {"ESP_Berry","ESP Berry"}, {"ESP_CursedSeed","ESP Cursed Seed"},
+    {"ESP_DevilFruit","ESP Devil Fruit"}, {"ESP_Gear","ESP Gear"},
+    {"ESP_Island","ESP Island"}, {"ESP_Players","ESP Players"},
+    {"FullBright","Full Bright"}, {"RemoveFog","Remove Fog"},
+    {"RemoveRock","Remove Rock"}, {"RemoveNotifyText","Remove Notify Text"},
+    {"TransparentToggle","Transparent Toggle"}, {"BlackScreen","Black Screen"},
+    {"FPSBoost","FPS Boost"}, {"WalkOnWater","Walk On Water"},
+})
+
+addGroup("Misc", "MISCELLANEOUS OPTIONS", {
+    {"AutoLoad","Auto Load"}, {"AutoStats","Auto Stats"},
+    {"AutoUseBuso","Auto Use Buso"}, {"AutoUseKen","Auto Use Ken"},
+    {"AutoUseRodSkill","Auto Use Rod Skill"}, {"AutoResetCharacter","Auto Reset Character"},
+    {"AutoTurnOnRaceV4","Auto Turn On Race V4"}, {"AutoSelectBuff","Auto Select Buff"},
+    {"AutoBuyChip","Auto Buy Chip"}, {"AutoBuyHakiColor","Auto Buy Haki Color"},
+    {"AutoRandomFruit","Auto Random Fruit"}, {"AutoRandomRings","Auto Random Rings"},
+    {"AutoReconnectDungeon","Auto Reconnect Dungeon"}, {"AutoJoinDungeon","Auto Join Dungeon"},
+    {"AutoStartRaid","Auto Start Raid"}, {"PartyDungeonEnabled","Party Dungeon Enabled"},
+    {"PartyRaidEnabled","Party Raid Enabled"}, {"PartyLawRaid","Party Law Raid"},
+    {"SeaIslandWebhook","Sea Island Webhook"}, {"SeaWebhookPingEveryone","Sea Webhook Ping Everyone"},
+    {"AutoFindKitsuneIsland","Find Kitsune Island"}, {"AutoFindPrehistoricEventIsland","Find Prehistoric Island"},
+})
+
+
+addGroup("General", "ADDITIONAL GENERAL OPTIONS", {
+    {"AutoLoad","Auto Load"}, {"AutoStats","Auto Stats"},
+    {"AutoUsePotions","Auto Use Potions"}, {"AutoUseRodSkill","Auto Use Rod Skill"},
+    {"AutoTurnOnPvP","Auto Turn On PvP"}, {"AutoTurnOnRaceV4","Auto Turn On Race V4"},
+    {"BringMob","Bring Mob"}, {"DodgeNoCD","Dodge No Cooldown"},
+    {"FullBright","Full Bright"}, {"FPSBoost","FPS Boost"},
+    {"RemoveFog","Remove Fog"}, {"RemoveRock","Remove Rock"},
+    {"RemoveNotifyText","Remove Notify Text"}, {"TransparentToggle","Transparent Toggle"},
+    {"BlackScreen","Black Screen"}, {"AutoTweenSpeed","Auto Tween Speed"},
+    {"AutoResetCharacter","Auto Reset Character"}, {"AutoReconnectDungeon","Auto Reconnect Dungeon"},
+    {"AutoJoinDungeon","Auto Join Dungeon"}, {"AutoStartRaid","Auto Start Raid"},
+})
+addGroup("Events", "MORE QUEST & EVENT OPTIONS", {
+    {"AutoAcceptBossQuest","Accept Boss Quest"}, {"AutoAwakenedBosses","Awakened Bosses"},
+    {"AutoBuyChip","Buy Raid Chip"}, {"AutoChooseGear","Choose Gear"},
+    {"AutoChooseGearDraco","Choose Draco Gear"}, {"AutoCompleteAnglerQuest","Complete Angler Quest"},
+    {"AutoDojoQuest","Dojo Quest"}, {"AutoEliteHunter","Elite Hunter"},
+    {"AutoFindPrehistoricEventIsland","Find Prehistoric Island"}, {"AutoFinishTrain","Finish Train"},
+    {"AutoFinishTrial","Finish Trial"}, {"AutoPullLever","Pull Lever"},
+    {"AutoTouchPlate","Touch Plate"}, {"AutoTradeSpy","Trade Spy"},
+    {"AutoSelectBuff","Select Buff"}, {"AutoRandomBone","Random Bone"},
+})
+addGroup("Race", "RACE PROGRESSION OPTIONS", {
+    {"AutoFinishDracoTrial","Finish Draco Trial"}, {"AutoTrainDracoQuest","Train Draco Quest"},
+    {"AutoTrainDracoV2V3","Train Draco V2/V3"}, {"AutoRaceV2","Race V2"},
+    {"AutoRaceV3","Race V3"}, {"AutoCyborgRace","Cyborg Race"},
+    {"AutoGhoulRace","Ghoul Race"}, {"AutoGhoulRaceHOP","Ghoul Race Hop"},
+    {"AutoChooseGearDraco","Choose Draco Gear"}, {"AutoFinishTrial","Finish Trial"},
+})
+addGroup("Sea Event", "MORE SEA OPTIONS", {
+    {"AutoFindKitsuneIsland","Find Kitsune Island"}, {"AutoFindLeviathanGate","Find Leviathan Gate"},
+    {"AutoFindMirageIsland","Find Mirage Island"}, {"AutoRepairBoat","Repair Boat"},
+    {"AutoKillLeviathan","Kill Leviathan"}, {"AutoDeliverLeviathanHeart","Deliver Leviathan Heart"},
+    {"AutoShootLeviathanHeart","Shoot Leviathan Heart"}, {"AutoOpenLeviathanGate","Open Leviathan Gate"},
+    {"AutoCollectAzureEmber","Collect Azure Ember"}, {"AutoFullyPrehistoric","Fully Prehistoric"},
+    {"AutoCastleRaid","Castle Raid"}, {"AutoSeaWithFriend","Sea With Friend"},
+    {"AutoRepairBoat","Repair Boat"}, {"AutoTradeAzureEmber","Trade Azure Ember"},
+})
+
+-- Informational rows for non-boolean configuration fields from the supplied config.
+section(pages.Settings, "CONFIGURATION FIELDS")
+addInfo("Settings", "InterfaceTheme", "HALOWIN Halloween • đen / cam / đỏ")
+addInfo("Settings", "MaruLanguage", "Tiếng Việt")
+addInfo("Settings", "MenuKeybind", "LeftControl")
+addInfo("Settings", "SelectStats", "Defense, Demon Fruit, Melee")
+addInfo("Settings", "TweenSpeedV3", "174")
+addInfo("Settings", "BoatLiftHeight", "320")
+addInfo("Settings", "PvP settings", "Range, FOV, safe mode and skill preferences are configuration-only.")
+
 -- Loading overlay
 local loading = make("Frame", {
     Name = "Loading",
-    Size = UDim2.fromOffset(350, 205),
-    Position = UDim2.new(0.5, -175, 0.5, -102),
+    Size = UDim2.fromOffset(310, 185),
+    Position = UDim2.new(0.5, -155, 0.5, -92),
     BackgroundColor3 = C.bg,
     BorderSizePixel = 0,
 }, gui)
@@ -554,8 +783,8 @@ round(loading, 16)
 outline(loading, C.orange, 2)
 
 local loadLogo = make("ImageLabel", {
-    Size = UDim2.fromOffset(62, 62),
-    Position = UDim2.new(0.5, -31, 0, 14),
+    Size = UDim2.fromOffset(50, 50),
+    Position = UDim2.new(0.5, -25, 0, 10),
     BackgroundColor3 = C.panel,
     Image = CONFIG.LogoAssetId,
     ScaleType = Enum.ScaleType.Crop,
@@ -563,12 +792,12 @@ local loadLogo = make("ImageLabel", {
 round(loadLogo, 100)
 outline(loadLogo, C.orange, 2)
 
-label(loading, "HALOWIN", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 80), C.orange, Enum.Font.GothamBlack, 24, Enum.TextXAlignment.Center)
-local loadStatus = label(loading, "Đang khởi tạo menu...", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 112), C.white, Enum.Font.Gotham, 11, Enum.TextXAlignment.Center)
+label(loading, "HALOWIN", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 62), C.orange, Enum.Font.GothamBlack, 24, Enum.TextXAlignment.Center)
+local loadStatus = label(loading, "Đang khởi tạo menu...", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 91), C.white, Enum.Font.Gotham, 11, Enum.TextXAlignment.Center)
 
 local barBack = make("Frame", {
-    Size = UDim2.new(1, -42, 0, 9),
-    Position = UDim2.fromOffset(21, 145),
+    Size = UDim2.new(1, -42, 0, 8),
+    Position = UDim2.fromOffset(21, 119),
     BackgroundColor3 = C.panel2,
     BorderSizePixel = 0,
 }, loading)
@@ -580,7 +809,7 @@ local bar = make("Frame", {
 }, barBack)
 round(bar, 8)
 
-local loadTime = label(loading, "0%", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 158), C.muted, Enum.Font.Gotham, 10, Enum.TextXAlignment.Center)
+local loadTime = label(loading, "0%", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 132), C.muted, Enum.Font.Gotham, 10, Enum.TextXAlignment.Center)
 
 showPage("Home")
 
